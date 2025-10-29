@@ -1,65 +1,113 @@
-import Image from "next/image";
+'use client';
+import React, { useState } from 'react';
+import { Table, Button, Modal, Form, Input, Popconfirm, message, Layout, Typography } from 'antd';
 
-export default function Home() {
+const { Content } = Layout;
+const { Title } = Typography;
+
+export default function SiswaCRUD() {
+  const [siswas, setSiswas] = useState([
+    { id: 1, nama: 'Aditya Pratama', email: 'aditya@gmail.com', kota: 'Jakarta', kelas: 'XII RPL 1' },
+    { id: 2, nama: 'Putri Ayu Lestari', email: 'putriayu@gmail.com', kota: 'Bandung', kelas: 'XI RPL 2' },
+    { id: 3, nama: 'Rizky Saputra', email: 'rizky@gmail.com', kota: 'Surabaya', kelas: 'X RPL 3' },
+    { id: 4, nama: 'Dewi Anjani', email: 'dewi@gmail.com', kota: 'Yogyakarta', kelas: 'XII RPL 2' },
+    { id: 5, nama: 'Budi Santoso', email: 'budi@gmail.com', kota: 'Medan', kelas: 'XI RPL 1' },
+  ]);
+
+  const [form] = Form.useForm();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [siswaEdit, setSiswaEdit] = useState(null);
+
+  // Buka modal edit dan isi form
+  const handleEdit = (siswa) => {
+    setSiswaEdit(siswa);
+    form.setFieldsValue({
+      nama: siswa.nama,
+      email: siswa.email,
+      kota: siswa.kota,
+      kelas: siswa.kelas,
+    });
+    setIsModalOpen(true);
+  };
+
+  // Simpan perubahan ke useState
+  const handleUpdate = async () => {
+    try {
+      const values = await form.validateFields();
+      const dataBaru = siswas.map((s) =>
+        s.id === siswaEdit.id ? { ...s, ...values } : s
+      );
+      setSiswas(dataBaru);
+      message.success('Data siswa berhasil diperbarui!');
+      setIsModalOpen(false);
+      setSiswaEdit(null);
+    } catch (err) {
+      message.error('Gagal memperbarui data siswa!');
+    }
+  };
+
+  // Hapus siswa dari state
+  const handleDelete = (id) => {
+    const dataBaru = siswas.filter((s) => s.id !== id);
+    setSiswas(dataBaru);
+    message.success('Data siswa berhasil dihapus!');
+  };
+
+  const columns = [
+    { title: 'Nama', dataIndex: 'nama', key: 'nama' },
+    { title: 'Email', dataIndex: 'email', key: 'email' },
+    { title: 'Kota Asal', dataIndex: 'kota', key: 'kota' },
+    { title: 'Kelas', dataIndex: 'kelas', key: 'kelas' },
+    {
+      title: 'Aksi',
+      key: 'aksi',
+      render: (_, record) => (
+        <>
+          <Button type="primary" style={{ marginRight: 8 }} onClick={() => handleEdit(record)}>
+            Edit
+          </Button>
+          <Popconfirm
+            title="Yakin ingin menghapus siswa ini?"
+            okText="Ya"
+            cancelText="Tidak"
+            onConfirm={() => handleDelete(record.id)}
+          >
+            <Button danger>Hapus</Button>
+          </Popconfirm>
+        </>
+      ),
+    },
+  ];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <Layout style={{ padding: '24px' }}>
+      <Content>
+        <Title level={2}>Manajemen Data Siswa</Title>
+        <Table rowKey="id" dataSource={siswas} columns={columns} />
+
+        <Modal
+          title="Edit Data Siswa"
+          open={isModalOpen}
+          onCancel={() => setIsModalOpen(false)}
+          onOk={handleUpdate}
+          okText="Simpan"
+        >
+          <Form form={form} layout="vertical">
+            <Form.Item label="Nama" name="nama" rules={[{ required: true, message: 'Nama tidak boleh kosong!' }]}>
+              <Input />
+            </Form.Item>
+            <Form.Item label="Email" name="email" rules={[{ required: true, message: 'Email tidak boleh kosong!' }]}>
+              <Input />
+            </Form.Item>
+            <Form.Item label="Kota Asal" name="kota" rules={[{ required: true, message: 'Kota tidak boleh kosong!' }]}>
+              <Input />
+            </Form.Item>
+            <Form.Item label="Kelas" name="kelas" rules={[{ required: true, message: 'Kelas tidak boleh kosong!' }]}>
+              <Input />
+            </Form.Item>
+          </Form>
+        </Modal>
+      </Content>
+    </Layout>
   );
 }
